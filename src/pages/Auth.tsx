@@ -6,7 +6,7 @@ import * as Yup from 'yup';
 import toast from 'react-hot-toast';
 import { Wallet, Loader2 } from 'lucide-react';
 import { api } from '../services/api';
-import { thunks } from '../store/store';
+import { thunks } from '../store/store'; 
 
 const Shell = ({ children, title, sub }: any) => (
   <div className="min-h-dvh flex flex-col lg:flex-row">
