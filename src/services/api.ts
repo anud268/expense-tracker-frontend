@@ -1,5 +1,8 @@
 import axios from 'axios';
-export const api = axios.create({ baseURL: import.meta.env.VITE_API_URL || '/api', timeout: 20000 });
+// Deployed backend on Vercel. Local dev (vite proxy to localhost:5000) stays the
+// default unless VITE_API_URL is set; production builds fall back to the deployed API.
+const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.PROD ? 'https://expense-tracker-backend-mocha.vercel.app/api' : '/api');
+export const api = axios.create({ baseURL: API_URL, timeout: 20000 });
 api.interceptors.request.use(c => { const t = localStorage.getItem('token'); if (t) c.headers.Authorization = `Bearer ${t}`; return c; });
 api.interceptors.response.use(r => r, e => {
   if (e.response?.status === 401 && location.pathname !== '/login') { localStorage.removeItem('token'); }
