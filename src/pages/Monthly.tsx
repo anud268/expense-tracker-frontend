@@ -77,27 +77,29 @@ export default function Monthly() {
   const statusChip = (s: string) => <span className="px-2 py-0.5 rounded-full text-[11px] font-semibold text-white" style={{ background: s === 'paid' ? '#16a34a' : s === 'partial' ? '#0891b2' : '#d97706' }}>{s === 'paid' ? 'Paid' : s === 'partial' ? 'Partly paid' : 'Pending'}</span>;
 
   const debtRow = (debt: any, mode: string) => (
-    <div key={debt._id} className="py-3 border-b border-slate-100 dark:border-slate-800 last:border-0">
-      <div className="flex items-center gap-3 flex-wrap">
-        <div className="flex-1 min-w-[140px]">
-          <b className="text-sm">{debt.title}</b>
-          {debt.party && <span className="text-xs text-slate-500"> · {debt.party}</span>}
-          <p className="text-[11px] text-slate-400">Taken {fmtDate(debt.dateTaken)}{debt.dueDate ? ` · due ${fmtDate(debt.dueDate)}` : ''}</p>
+    <div key={debt._id} className="py-3.5 border-b border-slate-100 dark:border-slate-800 last:border-0">
+      {/* Line 1: who/what + the figure that matters (remaining) */}
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex-1 min-w-0">
+          <b className="text-sm block truncate">{debt.title}{debt.party && <span className="text-xs font-normal text-slate-500"> · {debt.party}</span>}</b>
+          <p className="text-[11px] text-slate-400 truncate">Taken {fmtDate(debt.dateTaken)}{debt.dueDate ? ` · due ${fmtDate(debt.dueDate)}` : ''}</p>
         </div>
-        <div className="text-right text-xs text-slate-500">
-          <p>Owed <b className="text-slate-700 dark:text-slate-200">{fmtMoney(debt.amount, sym)}</b></p>
-          {mode === 'prev' ? <p>Paid before <b className="text-emerald-600">{fmtMoney(debt.paidBeforeMonth, sym)}</b></p>
-            : <p>Paid <b className="text-emerald-600">{fmtMoney(debt.paidAmount, sym)}</b></p>}
+        <div className="text-right shrink-0">
+          <p className="text-[10px] uppercase tracking-wide text-slate-400">{mode === 'prev' ? 'Pending (carried fwd)' : 'Remaining'}</p>
+          <b className="text-[15px] [font-variant-numeric:tabular-nums]" style={{ color: '#dc2626' }}>{fmtMoney(mode === 'prev' ? debt.pendingAtStart : debt.remainingAmount, sym)}</b>
         </div>
-        <div className="text-right min-w-[110px]">
-          <p className="text-[11px] uppercase text-slate-400">{mode === 'prev' ? 'Pending (carried fwd)' : 'Remaining'}</p>
-          <b style={{ color: '#dc2626' }}>{fmtMoney(mode === 'prev' ? debt.pendingAtStart : debt.remainingAmount, sym)}</b>
-        </div>
-        {statusChip(debt.status)}
-        <button className="btn btn-primary !py-1.5 !px-3 text-xs" onClick={() => openPay(debt)}>Pay</button>
-        <button className="btn-ghost btn !p-1.5" title="Delete debt (reverses balances)" onClick={() => setDel({ kind: 'debt', item: debt })}><Trash2 size={14} /></button>
       </div>
-      <div className="mt-2"><Progress pct={debt.amount ? (debt.paidAmount / debt.amount) * 100 : 0} color={debt.status === 'paid' ? '#16a34a' : '#2563eb'} /></div>
+      {/* Line 2: owed/paid detail + status + actions */}
+      <div className="flex items-center gap-2 mt-2 flex-wrap">
+        <p className="text-xs text-slate-500 flex-1 min-w-[140px] [font-variant-numeric:tabular-nums]">
+          Owed <b className="text-slate-700 dark:text-slate-200">{fmtMoney(debt.amount, sym)}</b>
+          {' · '}{mode === 'prev' ? <>Paid before <b className="text-emerald-600">{fmtMoney(debt.paidBeforeMonth, sym)}</b></> : <>Paid <b className="text-emerald-600">{fmtMoney(debt.paidAmount, sym)}</b></>}
+        </p>
+        {statusChip(debt.status)}
+        <button className="btn btn-primary btn-chip shrink-0" onClick={() => openPay(debt)}>Pay</button>
+        <button className="btn-icon btn-ghost shrink-0 !min-w-[40px] !min-h-[40px]" title="Delete debt (reverses balances)" aria-label="Delete debt" onClick={() => setDel({ kind: 'debt', item: debt })}><Trash2 size={16} /></button>
+      </div>
+      <div className="mt-2.5"><Progress pct={debt.amount ? (debt.paidAmount / debt.amount) * 100 : 0} color={debt.status === 'paid' ? '#16a34a' : '#2563eb'} /></div>
     </div>
   );
 
@@ -108,16 +110,15 @@ export default function Monthly() {
         <button className="btn btn-primary" onClick={openDebt}><Landmark size={16} /> New Debt</button>
       </PageHead>
 
-      <div className="flex flex-wrap items-center gap-2 mb-5">
-        <button className="btn btn-ghost !px-2" onClick={() => step(-1)}><ChevronLeft size={18} /></button>
-        <select className="input !w-auto" value={monthIdx} onChange={e => setMonthIdx(Number(e.target.value))}>{MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}</select>
-        <select className="input !w-auto" value={year} onChange={e => setYear(Number(e.target.value))}>{years.map(y => <option key={y} value={y}>{y}</option>)}</select>
-        <button className="btn btn-ghost !px-2" onClick={() => step(1)} disabled={isCurrent}><ChevronRight size={18} /></button>
-        <span className="text-lg font-extrabold ml-1">{d.monthLabel}</span>
-        {loading && <span className="text-xs text-slate-400">Updating…</span>}
+      <div className="flex flex-wrap items-center gap-2 mb-4 sm:mb-5">
+        <button className="btn-icon btn-ghost shrink-0" onClick={() => step(-1)} aria-label="Previous month"><ChevronLeft size={20} /></button>
+        <select className="input flex-1 min-[420px]:flex-none min-[420px]:!w-auto min-w-0" value={monthIdx} onChange={e => setMonthIdx(Number(e.target.value))} aria-label="Month">{MONTHS.map((m, i) => <option key={m} value={i}>{m}</option>)}</select>
+        <select className="input !w-[96px] shrink-0" value={year} onChange={e => setYear(Number(e.target.value))} aria-label="Year">{years.map(y => <option key={y} value={y}>{y}</option>)}</select>
+        <button className="btn-icon btn-ghost shrink-0" onClick={() => step(1)} disabled={isCurrent} aria-label="Next month"><ChevronRight size={20} /></button>
+        <span className="w-full min-[560px]:w-auto text-base sm:text-lg font-extrabold min-[560px]:ml-1">{d.monthLabel}{loading && <span className="text-xs font-normal text-slate-400 ml-2">Updating…</span>}</span>
       </div>
 
-      <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-4">
+      <div className="grid grid-cols-1 min-[480px]:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-3 sm:mb-4">
         <Stat icon={<Wallet size={22} />} label="Opening Balance" value={d.openingBalance} symbol={sym} color="#2563eb" sub="Prev month closing" />
         <Stat icon={<TrendingUp size={22} />} label="Total Income" value={d.totalIncome} symbol={sym} color="#16a34a" sub={`${d.byType.income.count} entries`} />
         <Stat icon={<TrendingDown size={22} />} label="Total Expenses" value={d.totalExpenses} symbol={sym} color="#dc2626" sub={`${d.byType.expense.count} entries`} />
@@ -128,7 +129,7 @@ export default function Monthly() {
         <Stat icon={<AlertTriangle size={22} />} label="Total Outstanding Debt" value={d.totalOutstandingDebt} symbol={sym} color="#dc2626" sub="Still to pay at month end" />
       </div>
 
-      <div className="grid xl:grid-cols-2 gap-4 mb-4">
+      <div className="grid lg:grid-cols-2 gap-3 sm:gap-4 mb-3 sm:mb-4">
         <Card>
           <h3 className="font-bold text-amber-600">Previous Month Pending Debits</h3>
           <p className="text-xs text-slate-500 mb-1">Unpaid debts carried forward — separate from this month's expenses</p>
@@ -141,8 +142,8 @@ export default function Monthly() {
         </Card>
       </div>
 
-      <div className="grid xl:grid-cols-3 gap-4 mb-4">
-        <Card className="xl:col-span-2">
+      <div className="grid lg:grid-cols-3 gap-3 sm:gap-4 mb-3 sm:mb-4">
+        <Card className="lg:col-span-2">
           <h3 className="font-bold mb-1">Debt Management — Outstanding at Month End</h3>
           <p className="text-xs text-slate-500 mb-1">Pay any debt here; unpaid amounts auto-carry to next month</p>
           {outstanding.length ? outstanding.map((x: any) => debtRow(x, 'current')) : <p className="text-sm text-slate-500 py-8 text-center">No outstanding debts at this month end 🎉</p>}
@@ -177,12 +178,21 @@ export default function Monthly() {
               <span className="ml-auto text-sm font-bold" style={{ color: TYPE_META[g.type]?.color }}>{TYPE_META[g.type]?.sign}{fmtMoney(g.items.reduce((s: number, x: any) => s + x.amount, 0), sym)}</span>
             </div>
             {g.items.map((t: any) => (
-              <div key={t._id} className="flex items-center gap-3 py-2 border-b border-slate-100 dark:border-slate-800 last:border-0 text-sm">
-                <span className="text-xs text-slate-400 w-24 shrink-0">{fmtDate(t.date)}</span>
-                <span className="flex-1 min-w-0"><b className="truncate block">{t.title}</b><span className="text-[11px] text-slate-400 block truncate">{[t.category?.name, t.account?.name, t.debt?.title && `Debt: ${t.debt.title}`].filter(Boolean).join(' · ') || '—'}</span></span>
-                <b style={{ color: TYPE_META[t.type]?.color }}>{TYPE_META[t.type]?.sign}{fmtMoney(t.amount, sym)}</b>
-                <button className="btn-ghost btn !p-1.5" title="Edit" onClick={() => { setEditing({ ...t, category: t.category?._id || '', account: t.account?._id || '', destinationAccount: t.destinationAccount?._id || '', savingsGoal: t.savingsGoal?._id || '', date: String(t.date).slice(0, 10) }); setTxnModal(true); }}><Pencil size={14} /></button>
-                <button className="btn-ghost btn !p-1.5" title="Delete" onClick={() => setDel({ kind: 'txn', item: t })}><Trash2 size={14} /></button>
+              <div key={t._id} className="py-2.5 border-b border-slate-100 dark:border-slate-800 last:border-0 text-sm">
+                <div className="flex items-center gap-2.5">
+                  <span className="hidden min-[480px]:block text-xs text-slate-400 w-24 shrink-0 [font-variant-numeric:tabular-nums]">{fmtDate(t.date)}</span>
+                  <span className="flex-1 min-w-0"><b className="truncate block">{t.title}</b><span className="text-[11px] text-slate-400 block truncate">{[fmtDate(t.date), t.category?.name, t.account?.name, t.debt?.title && `Debt: ${t.debt.title}`].filter(Boolean).join(' · ') || '—'}</span></span>
+                  <b className="shrink-0 [font-variant-numeric:tabular-nums]" style={{ color: TYPE_META[t.type]?.color }}>{TYPE_META[t.type]?.sign}{fmtMoney(t.amount, sym)}</b>
+                  <span className="hidden min-[480px]:flex gap-1.5 shrink-0">
+                    <button className="btn-icon btn-ghost" title="Edit" aria-label="Edit transaction" onClick={() => { setEditing({ ...t, category: t.category?._id || '', account: t.account?._id || '', destinationAccount: t.destinationAccount?._id || '', savingsGoal: t.savingsGoal?._id || '', date: String(t.date).slice(0, 10) }); setTxnModal(true); }}><Pencil size={16} /></button>
+                    <button className="btn-icon btn-ghost" title="Delete" aria-label="Delete transaction" onClick={() => setDel({ kind: 'txn', item: t })}><Trash2 size={16} /></button>
+                  </span>
+                </div>
+                {/* Thumb-sized actions on narrow phones */}
+                <div className="flex min-[480px]:hidden gap-2 mt-2">
+                  <button className="btn btn-ghost btn-chip flex-1" onClick={() => { setEditing({ ...t, category: t.category?._id || '', account: t.account?._id || '', destinationAccount: t.destinationAccount?._id || '', savingsGoal: t.savingsGoal?._id || '', date: String(t.date).slice(0, 10) }); setTxnModal(true); }}><Pencil size={14} /> Edit</button>
+                  <button className="btn btn-ghost btn-chip flex-1" onClick={() => setDel({ kind: 'txn', item: t })}><Trash2 size={14} /> Delete</button>
+                </div>
               </div>))}
           </div>
         )) : <p className="text-sm text-slate-500 py-10 text-center">No transactions this month yet — add your first one.</p>}
@@ -191,30 +201,30 @@ export default function Monthly() {
       <Modal open={debtModal} title="New Debt (payable)" onClose={() => setDebtModal(false)}>
         <form onSubmit={submitDebt} className="space-y-4">
           <div><label className="label">Title *</label><input className="input" required value={debtForm.title} onChange={e => setDForm('title', e.target.value)} placeholder="e.g. Borrowed from Ravi / Shop credit" /></div>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="label">Amount owed *</label><input type="number" step="0.01" min="0" required className="input" value={debtForm.amount} onChange={e => setDForm('amount', e.target.value)} placeholder="0.00" /></div>
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+            <div><label className="label">Amount owed *</label><input type="number" inputMode="decimal" step="0.01" min="0" required className="input" value={debtForm.amount} onChange={e => setDForm('amount', e.target.value)} placeholder="0.00" /></div>
             <div><label className="label">Owed to (person/shop)</label><input className="input" value={debtForm.party} onChange={e => setDForm('party', e.target.value)} placeholder="Name" /></div>
           </div>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
             <div><label className="label">Money went to account</label><select className="input" value={debtForm.account} onChange={e => setDForm('account', e.target.value)}><option value="">No account (track only)</option>{d.accounts.map((a: any) => <option key={a._id} value={a._id}>{a.name}</option>)}</select></div>
             <div><label className="label">Date taken</label><input type="date" className="input" value={debtForm.dateTaken} onChange={e => setDForm('dateTaken', e.target.value)} /></div>
           </div>
           <div><label className="label">Due date (optional)</label><input type="date" className="input" value={debtForm.dueDate} onChange={e => setDForm('dueDate', e.target.value)} /></div>
           <div><label className="label">Notes</label><textarea className="input" rows={2} value={debtForm.notes} onChange={e => setDForm('notes', e.target.value)} /></div>
-          <div className="flex gap-3 justify-end"><button type="button" className="btn btn-ghost" onClick={() => setDebtModal(false)}>Cancel</button><button className="btn btn-primary">Record Debt</button></div>
+          <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end pb-safe"><button type="button" className="btn btn-ghost w-full sm:w-auto min-h-[48px]" onClick={() => setDebtModal(false)}>Cancel</button><button className="btn btn-primary w-full sm:w-auto min-h-[48px]">Record Debt</button></div>
         </form>
       </Modal>
 
       <Modal open={!!payFor} title={payFor ? `Pay debt — ${payFor.title}` : ''} onClose={() => setPayFor(null)}>
         {payFor && <form onSubmit={submitPay} className="space-y-4">
           <p className="text-sm text-slate-500">Outstanding: <b className="text-red-600">{fmtMoney(payFor.remainingAtMonthEnd ?? payFor.remainingAmount ?? payFor.amount, sym)}</b> of {fmtMoney(payFor.amount, sym)} owed{payFor.party ? ` to ${payFor.party}` : ''}</p>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className="label">Amount paying *</label><input type="number" step="0.01" min="0" required className="input" value={payForm.amount} onChange={e => setPForm('amount', e.target.value)} /></div>
+          <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
+            <div><label className="label">Amount paying *</label><input type="number" inputMode="decimal" step="0.01" min="0" required className="input" value={payForm.amount} onChange={e => setPForm('amount', e.target.value)} /></div>
             <div><label className="label">Pay from account *</label><select className="input" required value={payForm.account} onChange={e => setPForm('account', e.target.value)}><option value="">Select…</option>{d.accounts.map((a: any) => <option key={a._id} value={a._id}>{a.name}</option>)}</select></div>
           </div>
           <div><label className="label">Date</label><input type="date" className="input" value={payForm.date} onChange={e => setPForm('date', e.target.value)} /></div>
           <div><label className="label">Notes</label><input className="input" value={payForm.notes} onChange={e => setPForm('notes', e.target.value)} placeholder="Optional" /></div>
-          <div className="flex gap-3 justify-end"><button type="button" className="btn btn-ghost" onClick={() => setPayFor(null)}>Cancel</button><button className="btn btn-primary">Record Payment</button></div>
+          <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end pb-safe"><button type="button" className="btn btn-ghost w-full sm:w-auto min-h-[48px]" onClick={() => setPayFor(null)}>Cancel</button><button className="btn btn-primary w-full sm:w-auto min-h-[48px]">Record Payment</button></div>
         </form>}
       </Modal>
 

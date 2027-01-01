@@ -30,7 +30,7 @@ function CrudPage({ title, desc, endpoint, fields, renderCards, defaults, icon }
       <PageHead title={title} desc={desc}><button className="btn btn-primary" onClick={openNew}><Plus size={16} /> New {title.replace(/s$/, '').replace(/ies$/, 'y')}</button></PageHead>
       {loading ? <Card><p className="text-center py-10 text-slate-500">Loading…</p></Card>
         : !items.length ? <Empty title={`No ${title.toLowerCase()} yet`} desc={`Create your first ${title.toLowerCase().replace(/s$/, '')} to get started.`} action={<button className="btn btn-primary" onClick={openNew}><Plus size={16} /> Create</button>} />
-        : <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">{items.map(it => renderCards(it, { onEdit: () => openEdit(it), onDelete: () => setDel(it), sym, load }))}</div>}
+        : <div className="grid grid-cols-1 min-[560px]:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">{items.map(it => renderCards(it, { onEdit: () => openEdit(it), onDelete: () => setDel(it), sym, load }))}</div>}
       <Modal open={modal} title={editing ? `Edit` : `New`} onClose={() => setModal(false)}>
         <form onSubmit={submit} className="space-y-4">
           {fields.map((f: any) => (
@@ -38,11 +38,11 @@ function CrudPage({ title, desc, endpoint, fields, renderCards, defaults, icon }
               {f.kind === 'select' ? <select className="input" value={form[f.name] ?? ''} onChange={e => setForm({ ...form, [f.name]: e.target.value })} required={f.required}>
                 {!f.required && <option value="">None</option>}{f.options?.map((o: any) => <option key={o.value || o._id} value={o.value || o._id}>{o.label || o.name}</option>)}{f.load && extras[f.name]?.map((o: any) => <option key={o._id} value={o._id}>{o.name}</option>)}
               </select>
-                : f.kind === 'color' ? <div className="flex gap-2 items-center"><input type="color" value={form[f.name] || '#2563eb'} onChange={e => setForm({ ...form, [f.name]: e.target.value })} className="w-12 h-10 rounded cursor-pointer" /><input className="input flex-1" value={form[f.name] || ''} onChange={e => setForm({ ...form, [f.name]: e.target.value })} /></div>
-                : <input type={f.type || 'text'} step={f.type === 'number' ? '0.01' : undefined} className="input" placeholder={f.placeholder} value={form[f.name] ?? ''} onChange={e => setForm({ ...form, [f.name]: e.target.value })} required={f.required} />}
+                : f.kind === 'color' ? <div className="flex gap-2 items-center"><input type="color" value={form[f.name] || '#2563eb'} onChange={e => setForm({ ...form, [f.name]: e.target.value })} className="w-12 h-12 shrink-0 rounded cursor-pointer" /><input className="input flex-1" value={form[f.name] || ''} onChange={e => setForm({ ...form, [f.name]: e.target.value })} /></div>
+                : <input type={f.type || 'text'} inputMode={f.type === 'number' ? 'decimal' : undefined} step={f.type === 'number' ? '0.01' : undefined} className="input" placeholder={f.placeholder} value={form[f.name] ?? ''} onChange={e => setForm({ ...form, [f.name]: e.target.value })} required={f.required} />}
             </div>
           ))}
-          <div className="flex gap-3 justify-end pt-2"><button type="button" className="btn btn-ghost" onClick={() => setModal(false)}>Cancel</button><button className="btn btn-primary">{editing ? 'Update' : 'Create'}</button></div>
+          <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end pt-2 pb-safe"><button type="button" className="btn btn-ghost w-full sm:w-auto min-h-[48px]" onClick={() => setModal(false)}>Cancel</button><button className="btn btn-primary w-full sm:w-auto min-h-[48px]">{editing ? 'Update' : 'Create'}</button></div>
         </form>
       </Modal>
       <Confirm open={!!del} title={`Delete "${del?.name || del?.title || ''}"?`} onConfirm={doDelete} onClose={() => setDel(null)} />
@@ -61,11 +61,11 @@ export function Accounts() {
     ]}
     renderCards={(a: any, { onEdit, onDelete, sym }: any) => (
       <Card key={a._id}>
-        <div className="flex items-start justify-between"><div className="flex items-center gap-3"><div className="w-11 h-11 rounded-2xl flex items-center justify-center text-white" style={{ background: a.color }}><Wallet size={20} /></div>
-          <div><b>{a.name}</b><p className="text-xs text-slate-500 capitalize">{a.type.replace('_', ' ')}</p></div></div>
-          <div className="flex gap-1"><button className="btn-ghost btn !p-2" onClick={onEdit}><Pencil size={15} /></button><button className="btn-danger btn !p-2" onClick={onDelete}><Trash2 size={15} /></button></div></div>
-        <p className="text-2xl font-extrabold mt-4">{fmtMoney(a.balance, sym)}</p>
-        <div className="grid grid-cols-4 gap-2 mt-2 text-center text-xs">
+        <div className="flex items-start justify-between gap-2"><div className="flex items-center gap-3 min-w-0"><div className="w-11 h-11 rounded-2xl flex items-center justify-center text-white shrink-0" style={{ background: a.color }}><Wallet size={20} /></div>
+          <div className="min-w-0"><b className="block truncate">{a.name}</b><p className="text-xs text-slate-500 capitalize truncate">{a.type.replace('_', ' ')}</p></div></div>
+          <div className="flex gap-1.5 shrink-0"><button className="btn-icon btn-ghost shrink-0" onClick={onEdit} aria-label="Edit account"><Pencil size={16} /></button><button className="btn-icon btn-danger shrink-0" onClick={onDelete} aria-label="Delete account"><Trash2 size={16} /></button></div></div>
+        <p className="text-[22px] sm:text-2xl font-extrabold mt-3 break-words [font-variant-numeric:tabular-nums]">{fmtMoney(a.balance, sym)}</p>
+        <div className="grid grid-cols-2 min-[420px]:grid-cols-4 gap-2 mt-2 text-center text-xs">
           <div className="bg-emerald-50 dark:bg-emerald-950 rounded-lg p-2"><p className="text-emerald-600 font-bold">{fmtMoney(a.income || 0, sym)}</p><p className="text-slate-500">Income</p></div>
           <div className="bg-red-50 dark:bg-red-950 rounded-lg p-2"><p className="text-red-600 font-bold">{fmtMoney(a.expense || 0, sym)}</p><p className="text-slate-500">Expense</p></div>
           <div className="bg-cyan-50 dark:bg-cyan-950 rounded-lg p-2"><p className="text-cyan-600 font-bold">{fmtMoney(a.credit || 0, sym)}</p><p className="text-slate-500">Credit</p></div>
@@ -88,7 +88,7 @@ export function Categories() {
       <Card key={c._id} className="!p-4">
         <div className="flex items-center gap-3"><div className="w-10 h-10 rounded-xl flex items-center justify-center text-white font-bold" style={{ background: c.color }}>{c.name[0]}</div>
           <div className="flex-1 min-w-0"><b className="block truncate">{c.name}</b><span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 capitalize">{c.type}</span>{c.isDefault && <span className="text-xs text-slate-400 ml-2">default</span>}</div>
-          <button className="btn-ghost btn !p-2" onClick={onEdit}><Pencil size={15} /></button><button className="btn-danger btn !p-2" onClick={onDelete}><Trash2 size={15} /></button></div>
+          <button className="btn-icon btn-ghost shrink-0" onClick={onEdit}><Pencil size={15} /></button><button className="btn-icon btn-danger shrink-0" onClick={onDelete}><Trash2 size={15} /></button></div>
       </Card>) : null} />;
 }
 
@@ -104,8 +104,8 @@ export function Budgets() {
     renderCards={(b: any, { onEdit, onDelete, sym }: any) => (
       <Card key={b._id}>
         <div className="flex items-start justify-between"><div><b>{b.name}</b><p className="text-xs text-slate-500 capitalize">{b.period}{b.category ? ` · ${b.category.name}` : ' · All expenses'} · {b.month}</p></div>
-          <div className="flex gap-1"><button className="btn-ghost btn !p-2" onClick={onEdit}><Pencil size={15} /></button><button className="btn-danger btn !p-2" onClick={onDelete}><Trash2 size={15} /></button></div></div>
-        <div className="flex justify-between text-sm mt-4"><span>Spent <b>{fmtMoney(b.spent, sym)}</b></span><span className={b.exceeded ? 'text-red-600 font-bold' : 'text-emerald-600 font-bold'}>{b.exceeded ? `Over by ${fmtMoney(-b.remaining, sym)}` : `${fmtMoney(b.remaining, sym)} left`}</span></div>
+          <div className="flex gap-1"><button className="btn-icon btn-ghost shrink-0" onClick={onEdit}><Pencil size={15} /></button><button className="btn-icon btn-danger shrink-0" onClick={onDelete}><Trash2 size={15} /></button></div></div>
+        <div className="flex flex-wrap justify-between gap-x-3 gap-y-1 text-sm mt-3"><span>Spent <b className="[font-variant-numeric:tabular-nums]">{fmtMoney(b.spent, sym)}</b></span><span className={`${b.exceeded ? 'text-red-600' : 'text-emerald-600'} font-bold [font-variant-numeric:tabular-nums]`}>{b.exceeded ? `Over by ${fmtMoney(-b.remaining, sym)}` : `${fmtMoney(b.remaining, sym)} left`}</span></div>
         <div className="mt-2"><Progress pct={b.percentage} color={b.exceeded ? '#dc2626' : '#16a34a'} /></div>
         <p className="text-xs text-slate-500 mt-1">{b.percentage}% of {fmtMoney(b.amount, sym)} {b.exceeded && '· ⚠️ Budget exceeded'}</p>
       </Card>)} />;
@@ -128,10 +128,10 @@ export function Recurring() {
       <Card key={r._id}>
         <div className="flex items-start justify-between"><div className="flex gap-3"><div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950 text-blue-600 flex items-center justify-center"><Repeat size={18} /></div>
           <div><b>{r.title}</b><p className="text-xs text-slate-500 capitalize">{r.type} · {r.frequency} · {r.account?.name}</p></div></div>
-          <div className="flex gap-1"><button className="btn-ghost btn !p-2" onClick={onEdit}><Pencil size={15} /></button><button className="btn-danger btn !p-2" onClick={onDelete}><Trash2 size={15} /></button></div></div>
+          <div className="flex gap-1"><button className="btn-icon btn-ghost shrink-0" onClick={onEdit}><Pencil size={15} /></button><button className="btn-icon btn-danger shrink-0" onClick={onDelete}><Trash2 size={15} /></button></div></div>
         <p className="text-xl font-extrabold mt-3">{fmtMoney(r.amount, sym)} <span className="text-xs font-medium text-slate-400">/ {r.frequency}</span></p>
         <p className="text-xs text-slate-500 mt-1">Next: <b>{fmtDate(r.nextDate)}</b>{r.lastExecutedAt ? ` · Last: ${fmtDate(r.lastExecutedAt)}` : ''} · <span className={r.isActive ? 'text-emerald-600 font-semibold' : 'text-slate-400'}>{r.isActive ? 'Active' : 'Paused/Ended'}</span></p>
-        <button className="btn btn-ghost !py-1.5 mt-3 text-xs" onClick={async () => { try { const h = await api.get(`/recurring-transactions/${r._id}/history`); toast.success(`${h.data.data.length} past executions recorded`); } catch (e: any) { toast.error(e.message); } }}>View history</button>
+        <button className="btn btn-ghost btn-chip mt-3 w-full min-[420px]:w-auto" onClick={async () => { try { const h = await api.get(`/recurring-transactions/${r._id}/history`); toast.success(`${h.data.data.length} past executions recorded`); } catch (e: any) { toast.error(e.message); } }}>View history</button>
       </Card>)} />;
 }
 
@@ -149,11 +149,11 @@ export function Goals() {
   return <div className="animate-in">
     <PageHead title="Savings Goals" desc="Emergency funds, bikes, travel — track progress and fund them from any account"><button className="btn btn-primary" onClick={() => { setEditing(null); setForm({ color: '#16a34a' }); setModal(true); }}><Plus size={16} /> New Goal</button></PageHead>
     {loading ? <Card><p className="text-center py-10 text-slate-500">Loading…</p></Card> : !items.length ? <Empty title="No savings goals" desc="Create a goal like Emergency Fund or New Bike." action={<button className="btn btn-primary" onClick={() => setModal(true)}><Plus size={16} /> Create Goal</button>} />
-      : <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">{items.map((g: any) => {
+      : <div className="grid grid-cols-1 min-[560px]:grid-cols-2 xl:grid-cols-3 gap-3 sm:gap-4">{items.map((g: any) => {
         const pct = g.targetAmount ? Math.min(100, (g.currentAmount / g.targetAmount) * 100) : 0;
         return <Card key={g._id}>
           <div className="flex items-start justify-between"><div className="flex gap-3"><div className="w-11 h-11 rounded-2xl flex items-center justify-center text-white" style={{ background: g.color }}><Target size={20} /></div><div><b>{g.name}</b><p className="text-xs text-slate-500">{g.targetDate ? `Target ${fmtDate(g.targetDate)}` : 'No target date'}</p></div></div>
-            <div className="flex gap-1"><button className="btn-ghost btn !p-2" onClick={() => { setEditing(g); setForm({ ...g, targetDate: g.targetDate ? String(g.targetDate).slice(0, 10) : '' }); setModal(true); }}><Pencil size={15} /></button><button className="btn-danger btn !p-2" onClick={() => setDel(g)}><Trash2 size={15} /></button></div></div>
+            <div className="flex gap-1"><button className="btn-icon btn-ghost shrink-0" onClick={() => { setEditing(g); setForm({ ...g, targetDate: g.targetDate ? String(g.targetDate).slice(0, 10) : '' }); setModal(true); }}><Pencil size={15} /></button><button className="btn-icon btn-danger shrink-0" onClick={() => setDel(g)}><Trash2 size={15} /></button></div></div>
           <p className="mt-4 text-sm"><b className="text-lg">{fmtMoney(g.currentAmount, sym)}</b> of {fmtMoney(g.targetAmount, sym)} <span className={pct >= 100 ? 'text-emerald-600 font-bold' : 'text-slate-500'}>· {pct.toFixed(0)}%{pct >= 100 ? ' · Completed 🎉' : ''}</span></p>
           <div className="mt-2"><Progress pct={pct} color={g.color} /></div>
           <div className="flex gap-2 mt-4"><button className="btn btn-primary flex-1 justify-center !py-2" onClick={() => { setGoal(g); setMode('add'); }}><ArrowDownToLine size={15} /> Add Money</button><button className="btn btn-ghost flex-1 justify-center !py-2" onClick={() => { setGoal(g); setMode('withdraw'); }}><ArrowUpFromLine size={15} /> Withdraw</button></div>
@@ -161,18 +161,18 @@ export function Goals() {
     <Modal open={modal} title={editing ? 'Edit Goal' : 'New Savings Goal'} onClose={() => setModal(false)}>
       <form onSubmit={submit} className="space-y-4">
         <div><label className="label">Goal name *</label><input className="input" required value={form.name || ''} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Emergency Fund" /></div>
-        <div className="grid grid-cols-2 gap-3"><div><label className="label">Target amount (₹) *</label><input type="number" step="0.01" className="input" required value={form.targetAmount || ''} onChange={e => setForm({ ...form, targetAmount: e.target.value })} /></div>
+        <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3"><div><label className="label">Target amount (₹) *</label><input type="number" inputMode="decimal" step="0.01" className="input" required value={form.targetAmount || ''} onChange={e => setForm({ ...form, targetAmount: e.target.value })} /></div>
           <div><label className="label">Target date</label><input type="date" className="input" value={form.targetDate || ''} onChange={e => setForm({ ...form, targetDate: e.target.value })} /></div></div>
-        {!editing && <div><label className="label">Initial amount + funding account (optional)</label><div className="grid grid-cols-2 gap-3"><input type="number" step="0.01" className="input" placeholder="0" value={form.currentAmount || ''} onChange={e => setForm({ ...form, currentAmount: e.target.value })} /><select className="input" value={form.account || acct} onChange={e => setForm({ ...form, account: e.target.value })}>{accts.map((a: any) => <option key={a._id} value={a._id}>{a.name}</option>)}</select></div></div>}
-        <div><label className="label">Color</label><input type="color" value={form.color || '#16a34a'} onChange={e => setForm({ ...form, color: e.target.value })} className="w-14 h-10" /></div>
-        <div className="flex gap-3 justify-end"><button type="button" className="btn btn-ghost" onClick={() => setModal(false)}>Cancel</button><button className="btn btn-primary">{editing ? 'Update' : 'Create Goal'}</button></div>
+        {!editing && <div><label className="label">Initial amount + funding account (optional)</label><div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3"><input type="number" inputMode="decimal" step="0.01" className="input" placeholder="0" value={form.currentAmount || ''} onChange={e => setForm({ ...form, currentAmount: e.target.value })} /><select className="input" value={form.account || acct} onChange={e => setForm({ ...form, account: e.target.value })} aria-label="Funding account">{accts.map((a: any) => <option key={a._id} value={a._id}>{a.name}</option>)}</select></div></div>}
+        <div><label className="label">Color</label><input type="color" value={form.color || '#16a34a'} onChange={e => setForm({ ...form, color: e.target.value })} className="w-16 h-12 rounded-lg cursor-pointer" /></div>
+        <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end pb-safe"><button type="button" className="btn btn-ghost w-full sm:w-auto min-h-[48px]" onClick={() => setModal(false)}>Cancel</button><button className="btn btn-primary w-full sm:w-auto min-h-[48px]">{editing ? 'Update' : 'Create Goal'}</button></div>
       </form>
     </Modal>
     <Modal open={!!mode} title={mode === 'add' ? `Add money to ${goal?.name}` : `Withdraw from ${goal?.name}`} onClose={() => setMode(null)}>
-      <div className="space-y-4"><div><label className="label">Amount (₹)</label><input type="number" step="0.01" className="input" value={amt} onChange={e => setAmt(e.target.value)} /></div>
-        <div><label className="label">Account</label><select className="input" value={acct} onChange={e => setAcct(e.target.value)}>{accts.map((a: any) => <option key={a._id} value={a._id}>{a.name} ({fmtMoney(a.balance, sym)})</option>)}</select></div>
+      <div className="space-y-4"><div><label className="label">Amount (₹)</label><input type="number" inputMode="decimal" step="0.01" className="input" value={amt} onChange={e => setAmt(e.target.value)} /></div>
+        <div><label className="label">Account</label><select className="input" value={acct} onChange={e => setAcct(e.target.value)} aria-label="Account">{accts.map((a: any) => <option key={a._id} value={a._id}>{a.name} ({fmtMoney(a.balance, sym)})</option>)}</select></div>
         <p className="text-xs text-slate-500">{mode === 'add' ? 'Money moves from the account into the goal (recorded as a savings transaction).' : 'Money returns from the goal into the account.'}</p>
-        <div className="flex gap-3 justify-end"><button className="btn btn-ghost" onClick={() => setMode(null)}>Cancel</button><button className="btn btn-primary" onClick={move}>{mode === 'add' ? 'Add Money' : 'Withdraw'}</button></div></div>
+        <div className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 sm:justify-end pb-safe"><button className="btn btn-ghost w-full sm:w-auto min-h-[48px]" onClick={() => setMode(null)}>Cancel</button><button className="btn btn-primary w-full sm:w-auto min-h-[48px]" onClick={move}>{mode === 'add' ? 'Add Money' : 'Withdraw'}</button></div></div>
     </Modal>
     <Confirm open={!!del} title={`Delete goal "${del?.name}"?`} onConfirm={async () => { try { await api.delete(`/savings-goals/${del._id}`); toast.success('Goal deleted'); setDel(null); load(); } catch (e: any) { toast.error(e.message); } }} onClose={() => setDel(null)} />
   </div>;

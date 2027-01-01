@@ -18,11 +18,11 @@ export function Notifications() {
     <PageHead title="Notifications" desc="Budget alerts, recurring executions & savings goal updates">
       <button className="btn btn-primary" onClick={markAll}>Mark all read</button></PageHead>
     <Card className="!p-0 overflow-hidden">
-      {items.length ? items.map((n: any) => <div key={n._id} className={`flex gap-3 px-5 py-4 border-b border-slate-100 dark:border-slate-800 ${n.isRead ? 'opacity-60' : 'bg-blue-50/50 dark:bg-blue-950/30'}`}>
-        <span className="text-xl">{icon(n.type)}</span>
-        <div className="flex-1 min-w-0"><b className="text-sm">{n.title}</b><p className="text-sm text-slate-500">{n.message}</p><p className="text-xs text-slate-400">{new Date(n.createdAt).toLocaleString('en-IN')} · {n.type}</p></div>
-        <div className="flex gap-1 shrink-0">{!n.isRead && <button className="btn btn-ghost !py-1 text-xs" onClick={() => mark(n._id)}>Mark read</button>}<button className="btn btn-danger !py-1 text-xs" onClick={() => remove(n._id)}>Delete</button></div>
-      </div>) : <p className="p-10 text-center text-slate-500">🔔 No notifications yet. Budget-limit and goal-completion alerts will appear here.</p>}
+      {items.length ? items.map((n: any) => <div key={n._id} className={`flex flex-wrap gap-x-3 gap-y-2.5 px-4 sm:px-5 py-4 border-b border-slate-100 dark:border-slate-800 last:border-0 ${n.isRead ? 'opacity-60' : 'bg-blue-50/50 dark:bg-blue-950/30'}`}>
+        <span className="text-xl shrink-0" aria-hidden>{icon(n.type)}</span>
+        <div className="flex-1 min-w-[180px]"><b className="text-sm block break-words">{n.title}</b><p className="text-sm text-slate-500 break-words">{n.message}</p><p className="text-xs text-slate-400 mt-0.5">{new Date(n.createdAt).toLocaleString('en-IN')} · {n.type}</p></div>
+        <div className="flex gap-2 w-full min-[480px]:w-auto shrink-0 [&>*]:flex-1 min-[480px]:[&>*]:flex-none">{!n.isRead && <button className="btn btn-ghost btn-chip" onClick={() => mark(n._id)}>Mark read</button>}<button className="btn btn-danger btn-chip" onClick={() => remove(n._id)}>Delete</button></div>
+      </div>) : <p className="p-6 sm:p-10 text-center text-slate-500">🔔 No notifications yet. Budget-limit and goal-completion alerts will appear here.</p>}
     </Card>
   </div>;
 }
@@ -49,9 +49,9 @@ export default function Settings() {
             <div><label className="label">Date format</label><select className="input" value={f.dateFormat || ''} onChange={e => set('dateFormat', e.target.value)}>{['DD MMM YYYY', 'MM/DD/YYYY', 'YYYY-MM-DD'].map(d => <option key={d}>{d}</option>)}</select></div>
             <div><label className="label">Theme</label><div className="flex gap-2">{(['light', 'dark'] as const).map(t => <button type="button" key={t} onClick={() => { set('theme', t); dispatch(setTheme(t)); }} className={`btn capitalize ${theme === t ? 'btn-primary' : 'btn-ghost'}`}>{t}</button>)}</div></div>
           </div>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!f.notificationsEnabled} onChange={e => set('notificationsEnabled', e.target.checked)} /> Enable notifications</label>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={!!f.budgetAlertEnabled} onChange={e => set('budgetAlertEnabled', e.target.checked)} /> Budget limit alerts</label>
-          <button className="btn btn-primary">Save Preferences</button>
+          <label className="flex items-center gap-2.5 text-sm min-h-[44px] cursor-pointer"><input type="checkbox" className="w-5 h-5 shrink-0 accent-blue-600" checked={!!f.notificationsEnabled} onChange={e => set('notificationsEnabled', e.target.checked)} /> Enable notifications</label>
+          <label className="flex items-center gap-2.5 text-sm min-h-[44px] cursor-pointer"><input type="checkbox" className="w-5 h-5 shrink-0 accent-blue-600" checked={!!f.budgetAlertEnabled} onChange={e => set('budgetAlertEnabled', e.target.checked)} /> Budget limit alerts</label>
+          <button className="btn btn-primary w-full sm:w-auto min-h-[48px]">Save Preferences</button>
         </form></Card>
 
       <Card><h3 className="font-bold mb-4">Change password</h3>
@@ -59,11 +59,11 @@ export default function Settings() {
           <div><label className="label">Current password</label><input type="password" className="input" value={pw.currentPassword} onChange={e => setPw({ ...pw, currentPassword: e.target.value })} /></div>
           <div className="grid sm:grid-cols-2 gap-4"><div><label className="label">New password</label><input type="password" className="input" value={pw.newPassword} onChange={e => setPw({ ...pw, newPassword: e.target.value })} /></div>
             <div><label className="label">Confirm new</label><input type="password" className="input" value={pw.confirm} onChange={e => setPw({ ...pw, confirm: e.target.value })} /></div></div>
-          <button className="btn btn-primary">Update Password</button>
+          <button className="btn btn-primary w-full sm:w-auto min-h-[48px]">Update Password</button>
         </form></Card>
 
       <Card><h3 className="font-bold mb-2">Data & account</h3><p className="text-sm text-slate-500 mb-4">Download a full JSON backup of all your accounts, transactions, budgets, goals and categories.</p>
-        <div className="flex flex-wrap gap-3"><button className="btn btn-ghost" onClick={backup}>⬇ Download Backup (JSON)</button>
+        <div className="flex flex-col min-[480px]:flex-row min-[480px]:flex-wrap gap-2 sm:gap-3 [&>*]:w-full min-[480px]:[&>*]:w-auto"><button className="btn btn-ghost" onClick={backup}>⬇ Download Backup (JSON)</button>
           <button className="btn btn-ghost" onClick={() => nav('/accounts')}>Manage Accounts</button>
           <button className="btn bg-red-50 text-red-600" onClick={() => { dispatch(logout()); nav('/login'); }}>Logout</button></div></Card>
     </div>
